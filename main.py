@@ -1,7 +1,19 @@
+import subprocess
 import sys
+from pathlib import Path
 import pygame as pg
 from code.settings import WIDTH, HEIGHT, FPS, TITLE, BG_COLOR, LINE_COLOR, TXT_COLOR, GRID_MODES, LINE_DOWN_COLOR, current_mode_option, game_mode_option, FONT, SIZE_FONT
 from code.game_logic import GameLogic
+
+try:
+    import pygame
+except ImportError:
+    libs_dir = Path(__file__).parent / "libs"
+    subprocess.check_call([
+        sys.executable, "-m", "pip", "install",
+        "--user", "--no-index", f"--find-links={libs_dir}", "pygame"
+    ])
+    import pygame
 
 class Game:
     def __init__(self): # при запуске
