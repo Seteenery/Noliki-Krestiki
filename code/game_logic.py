@@ -5,9 +5,8 @@ class GameLogic:
         self.bitboard_0 = 0
         self.bitboard_x = 0
 
-        # Очки
-        self.score_0 = 0
-        self.score_x = 0
+
+        self.current_turn = "0" # кто начинает игру
 
         # Win Комбинации
         self.win_combinations = {

@@ -11,7 +11,8 @@ LINE_DOWN_COLOR = (120, 120, 0) # нижняя линия для разделе�
 TXT_COLOR = (206, 213, 219)
 COLOR_X = (120, 56, 0)
 COLOR_0 = (58, 120, 0)
-COLOR_PLAYER_CELL = (206, 213, 219)
+COLOR_PLAYER_CELL_X = (161, 75, 0)
+COLOR_PLAYER_CELL_0 = (70, 145, 0)
 
 TITLE = "Нолики-Крестики" # название окна
 

@@ -11,7 +11,7 @@ except ImportError:
     ])
     import pygame as pg
 
-from code.settings import WIDTH, HEIGHT, FPS, TITLE, BG_COLOR, LINE_COLOR, TXT_COLOR, GRID_MODES, LINE_DOWN_COLOR, current_mode_option, game_mode_option, FONT, SIZE_FONT, COLOR_X, COLOR_0, COLOR_PLAYER_CELL
+from code.settings import WIDTH, HEIGHT, FPS, TITLE, BG_COLOR, LINE_COLOR, TXT_COLOR, GRID_MODES, LINE_DOWN_COLOR, current_mode_option, game_mode_option, FONT, SIZE_FONT, COLOR_X, COLOR_0, COLOR_PLAYER_CELL_X, COLOR_PLAYER_CELL_0
 from code.game_logic import GameLogic
 
 
@@ -39,7 +39,6 @@ class Game:
 
         # Логика
         self.logic = GameLogic()
-        self.current_turn = "O" # кто начинает игру
 
 
         self.player_cell = 1
@@ -146,7 +145,18 @@ class Game:
 
 
     def draw_player_cell(self): # рисует обводку ячейки для выбора куда поставить 0 и X
-        pass
+        for w in range(0, self.current_mode):
+            for h in range(0, self.current_mode):
+                pos_fact = w + h * self.current_mode
+                pos_board = 1 << pos_fact
+                pos_x = (w * self.current_cell_size) + 25
+                pos_y = (h * self.current_cell_size) + 25
+                if (pos_board & self.player_cell) and (self.logic.current_turn == "0"):
+                    pg.draw.rect(self.screen, COLOR_PLAYER_CELL_0, (self.middle_width_window + pos_x, pos_y, self.current_cell_size + 4, self.current_cell_size + 4), 7)
+                    pos_player_cell = pos_board
+                if (pos_board & self.player_cell) and (self.logic.current_turn == "X"):
+                    pg.draw.rect(self.screen, COLOR_PLAYER_CELL_X, (self.middle_width_window + pos_x, pos_y, self.current_cell_size + 4, self.current_cell_size + 4), 7)
+                    pos_player_cell = pos_board
 
     def draw(self): # визуализация игры (окно)
         self.screen.fill(BG_COLOR) # очищает все что было в окне, и заливает всё цветом "BG_COLOR" (происходит в скрытом холсте (двойная буферизация)
