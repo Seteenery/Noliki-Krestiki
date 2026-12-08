@@ -106,8 +106,10 @@ class Game:
 
                 self.player_cell = 1 << (row * n + col)
 
-            elif event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                if
+                if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
+                    self.logic.set_bitboard(self.player_cell.bit_length() - 1)
+
+
 
 
         elif self.logic.current_turn == "x":
@@ -128,7 +130,9 @@ class Game:
 
                 self.player_cell = 1 << (row * n + col)
 
-            elif event.type == pg.KEYDOWN and event.key in (pg.K_RSHIFT, pg.K_KP0):
+                if event.type == pg.KEYDOWN and event.key in (pg.K_RSHIFT, pg.K_KP0):
+                    self.logic.set_bitboard(self.player_cell.bit_length() - 1)
+
 
 
 

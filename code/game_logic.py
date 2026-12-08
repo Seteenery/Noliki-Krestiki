@@ -6,7 +6,7 @@ class GameLogic:
         self.bitboard_x = 0
 
 
-        self.current_turn = "x" # кто начинает игру
+        self.current_turn = "0" # кто начинает игру
 
         # Win Комбинации
         self.win_combinations = {
@@ -38,8 +38,8 @@ class GameLogic:
 
     def reset(self, board_size):
         self.board_size = board_size
-        self.bitboard_0 = 0b001
-        self.bitboard_x = 0b100
+        self.bitboard_0 = 0
+        self.bitboard_x = 0
 
     # Проверка занятости
     def cell_check(self, position):
@@ -47,13 +47,15 @@ class GameLogic:
         return not ((self.bitboard_x | self.bitboard_0) & mask)
 
     # Установить бит
-    def set_bitboard(self, name, position):
+    def set_bitboard(self, position):
         if self.cell_check(position):
             mask = 1 << position
             if self.current_turn == "0":
                 self.bitboard_0 |= mask
-            if self.current_turn == "x":
+                self.current_turn = "x"
+            elif self.current_turn == "x":
                 self.bitboard_x |= mask
+                self.current_turn = "0"
 
     # Проверка победы
     def win_check(self, igra):
