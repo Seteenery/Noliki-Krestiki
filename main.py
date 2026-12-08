@@ -114,15 +114,19 @@ class Game:
     def draw_grid(self): # рисует игровую сетку в зависимости от режима
         current_w, current_h = self.screen.get_size() # реальные размеры окна
         min_size_window = min(current_w, (current_h - 100)) # вычисляет меньшую сторону окна, с учетом того что нужно оставить 100 px в высоте для отрисовки интерфейса
-        middle_width_window = (current_w - min_size_window) // 2 # сколько нужно прибавить к координате x для центрирования в окне
-        current_cell_size = (min_size_window - 50) // self.cell_size
+        self.middle_width_window = (current_w - min_size_window) // 2 # сколько нужно прибавить к координате x для центрирования в окне
+        self.current_cell_size = (min_size_window - 50) // self.cell_size
 
         for i in range(1, self.line_count + 1): # отрисовывает линии сетки, исходя из размера поля
-            pos = (i * current_cell_size) + 25 # координата для отрисовки линий внутри игрового поля от размера поля
-            pg.draw.line(self.screen, LINE_COLOR, (middle_width_window + pos, 25), (middle_width_window + pos, min_size_window - 25), 5) # отрисовка горизонтальных линий
-            pg.draw.line(self.screen, LINE_COLOR, (middle_width_window + 25, pos), (middle_width_window + min_size_window - 25, pos), 5) # отрисовка вертикальных линиий
+            pos = (i * self.current_cell_size) + 25 # координата для отрисовки линий внутри игрового поля от размера поля
+            pg.draw.line(self.screen, LINE_COLOR, (self.middle_width_window + pos, 25), (self.middle_width_window + pos, min_size_window - 25), 5) # отрисовка горизонтальных линий
+            pg.draw.line(self.screen, LINE_COLOR, (self.middle_width_window + 25, pos), (self.middle_width_window + min_size_window - 25, pos), 5) # отрисовка вертикальных линиий
 
-        pg.draw.line(self.screen, LINE_DOWN_COLOR, (middle_width_window + 10, min_size_window), (middle_width_window + min_size_window - 10, min_size_window), 5) # отрисовка нижней линии для разделения интерфеса и поля
+        pg.draw.line(self.screen, LINE_DOWN_COLOR, (self.middle_width_window + 10, min_size_window), (self.middle_width_window + min_size_window - 10, min_size_window), 5) # отрисовка нижней линии для разделения интерфеса и поля
+
+    def draw_object(self):
+        for i in range(1, self.line_count + 1):
+            pos = (i * self.current_cell_size) + 25
 
     def draw_player_cell(self): # рисует обводку ячейки для выбора куда поставить 0 и X
         pass
@@ -133,6 +137,7 @@ class Game:
             self.draw_menu()
         elif self.state == "GAME":
             self.draw_grid() # отрисовывает сетку
+            self.draw_object() # отрисовывает x и 0
             self.draw_player_cell() # отрисовка обводки ячейки
         pg.display.flip() # выводит изображение из скрытого холста в видимый
 
