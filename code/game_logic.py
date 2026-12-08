@@ -6,7 +6,7 @@ class GameLogic:
         self.bitboard_x = 0
 
 
-        self.current_turn = "0" # кто начинает игру
+        self.current_turn = "x" # кто начинает игру
 
         # Win Комбинации
         self.win_combinations = {
@@ -50,9 +50,9 @@ class GameLogic:
     def set_bitboard(self, name, position):
         if self.cell_check(position):
             mask = 1 << position
-            if name == "0":
+            if self.current_turn == "0":
                 self.bitboard_0 |= mask
-            if name == "x":
+            if self.current_turn == "x":
                 self.bitboard_x |= mask
 
     # Проверка победы

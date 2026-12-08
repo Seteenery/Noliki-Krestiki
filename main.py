@@ -93,20 +93,43 @@ class Game:
                 n = self.current_mode
                 pos = self.player_cell.bit_length() - 1
 
-                # Переводим линейный индекс в координаты (строка, столбец)
                 row, col = divmod(pos, n)
 
-                if event.key == pg.K_d:
-                    col = (col + 1) % n
+                if event.key == pg.K_w:
+                    row = (row - 1) % n
                 elif event.key == pg.K_a:
                     col = (col - 1) % n
                 elif event.key == pg.K_s:
                     row = (row + 1) % n
-                elif event.key == pg.K_w:
-                    row = (row - 1) % n
+                elif event.key == pg.K_d:
+                    col = (col + 1) % n
 
-                # Собираем координаты обратно в индекс и битовую маску
                 self.player_cell = 1 << (row * n + col)
+
+            elif event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
+                if
+
+
+        elif self.logic.current_turn == "x":
+            if event.type == pg.KEYDOWN:
+                n = self.current_mode
+                pos = self.player_cell.bit_length() - 1
+
+                row, col = divmod(pos, n)
+
+                if event.key in (pg.K_i, pg.K_KP8, pg.K_UP):
+                    row = (row - 1) % n
+                elif event.key in (pg.K_j, pg.K_KP4, pg.K_LEFT):
+                    col = (col - 1) % n
+                elif event.key in (pg.K_k, pg.K_KP5, pg.K_DOWN):
+                    row = (row + 1) % n
+                elif event.key in (pg.K_l, pg.K_KP6, pg.K_RIGHT):
+                    col = (col + 1) % n
+
+                self.player_cell = 1 << (row * n + col)
+
+            elif event.type == pg.KEYDOWN and event.key in (pg.K_RSHIFT, pg.K_KP0):
+
 
 
     def update(self): # логика игры (победы, ходы)
@@ -173,7 +196,7 @@ class Game:
                 pos_y = (h * self.current_cell_size) + 23
                 if (pos_board & self.player_cell) and (self.logic.current_turn == "0"):
                     pg.draw.rect(self.screen, COLOR_PLAYER_CELL_0, (self.middle_width_window + pos_x, pos_y, self.current_cell_size + 5, self.current_cell_size + 5), 6)
-                if (pos_board & self.player_cell) and (self.logic.current_turn == "X"):
+                if (pos_board & self.player_cell) and (self.logic.current_turn == "x"):
                     pg.draw.rect(self.screen, COLOR_PLAYER_CELL_X, (self.middle_width_window + pos_x, pos_y, self.current_cell_size + 5, self.current_cell_size + 5), 6)
 
     def draw(self): # визуализация игры (окно)
