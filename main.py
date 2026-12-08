@@ -136,6 +136,7 @@ class Game:
 
 
 
+
     def update(self): # логика игры (победы, ходы)
         pass
 

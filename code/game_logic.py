@@ -7,6 +7,7 @@ class GameLogic:
 
 
         self.current_turn = "0" # кто начинает игру
+        self.igra = "31"
 
         # Win Комбинации
         self.win_combinations = {
@@ -74,18 +75,28 @@ class GameLogic:
             if self.current_turn == "0":
                 self.bitboard_0 |= mask
                 self.current_turn = "x"
+
             elif self.current_turn == "x":
                 self.bitboard_x |= mask
                 self.current_turn = "0"
 
-    # Проверка победы
-    def win_check(self, igra):
-        combinations = self.win_combinations[igra]
-        if igra == "31":
-            for i in range(len(combinations)):
-                mask = combinations[i]
-                if (self.bitboard_x & mask) == mask: # победа x
-                    return "x"
-                if (self.bitboard_0 & mask) == mask: # победа 0
-                    return "0"
-            return "n" # без побед
+            winner = self.win_check(self.igra)
+            if winner != "n":
+                return winner # победитель
+
+            full_board = (1 << (self.board_size ** 2)) - 1
+            if (self.bitboard_x | self.bitboard_0) == full_board:
+                return "draw" # ничья
+
+        return "n" # без побед и/или занятия клеток
+
+        # Проверка победы
+    def win_check(self):
+        combinations = self.win_combinations[self.igra]
+        for i in range(len(combinations)):
+            mask = combinations[i]
+            if (self.bitboard_x & mask) == mask: # победа x
+                return "x"
+            if (self.bitboard_0 & mask) == mask: # победа 0
+                return "0"
+        return "n" # без побед
