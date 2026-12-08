@@ -57,7 +57,7 @@ class Game:
         sys.exit() # закрывает сам процесс программы
 
 
-    def handle_events(self): # проверка событий (нажатий клавиш) в игре
+    def handle_events(self): # проверка событий (нажатий клавиш)
         for event in pg.event.get(): # собирает список из всего что сделал игрок
             if event.type == pg.QUIT: # если закрывается окно, выключает игру
                 self.running = False
@@ -88,6 +88,26 @@ class Game:
     def handle_events_game(self, event):  # проверка событий (нажатий клавиш) в игре
         if event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE:
             self.state = "MENU"
+        elif self.logic.current_turn == "0":
+            if event.type == pg.KEYDOWN:
+                n = self.current_mode
+                pos = self.player_cell.bit_length() - 1
+
+                # Переводим линейный индекс в координаты (строка, столбец)
+                row, col = divmod(pos, n)
+
+                if event.key == pg.K_d:
+                    col = (col + 1) % n
+                elif event.key == pg.K_a:
+                    col = (col - 1) % n
+                elif event.key == pg.K_s:
+                    row = (row + 1) % n
+                elif event.key == pg.K_w:
+                    row = (row - 1) % n
+
+                # Собираем координаты обратно в индекс и битовую маску
+                self.player_cell = 1 << (row * n + col)
+
 
     def update(self): # логика игры (победы, ходы)
         pass
@@ -149,14 +169,12 @@ class Game:
             for h in range(0, self.current_mode):
                 pos_fact = w + h * self.current_mode
                 pos_board = 1 << pos_fact
-                pos_x = (w * self.current_cell_size) + 25
-                pos_y = (h * self.current_cell_size) + 25
+                pos_x = (w * self.current_cell_size) + 23
+                pos_y = (h * self.current_cell_size) + 23
                 if (pos_board & self.player_cell) and (self.logic.current_turn == "0"):
-                    pg.draw.rect(self.screen, COLOR_PLAYER_CELL_0, (self.middle_width_window + pos_x, pos_y, self.current_cell_size + 4, self.current_cell_size + 4), 7)
-                    pos_player_cell = pos_board
+                    pg.draw.rect(self.screen, COLOR_PLAYER_CELL_0, (self.middle_width_window + pos_x, pos_y, self.current_cell_size + 5, self.current_cell_size + 5), 6)
                 if (pos_board & self.player_cell) and (self.logic.current_turn == "X"):
-                    pg.draw.rect(self.screen, COLOR_PLAYER_CELL_X, (self.middle_width_window + pos_x, pos_y, self.current_cell_size + 4, self.current_cell_size + 4), 7)
-                    pos_player_cell = pos_board
+                    pg.draw.rect(self.screen, COLOR_PLAYER_CELL_X, (self.middle_width_window + pos_x, pos_y, self.current_cell_size + 5, self.current_cell_size + 5), 6)
 
     def draw(self): # визуализация игры (окно)
         self.screen.fill(BG_COLOR) # очищает все что было в окне, и заливает всё цветом "BG_COLOR" (происходит в скрытом холсте (двойная буферизация)
