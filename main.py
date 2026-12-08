@@ -1,19 +1,20 @@
-import subprocess
 import sys
+import subprocess
 from pathlib import Path
-import pygame as pg
-from code.settings import WIDTH, HEIGHT, FPS, TITLE, BG_COLOR, LINE_COLOR, TXT_COLOR, GRID_MODES, LINE_DOWN_COLOR, current_mode_option, game_mode_option, FONT, SIZE_FONT
-from code.game_logic import GameLogic
-
 try:
-    import pygame
+    import pygame as pg
 except ImportError:
     libs_dir = Path(__file__).parent / "libs"
     subprocess.check_call([
         sys.executable, "-m", "pip", "install",
         "--user", "--no-index", f"--find-links={libs_dir}", "pygame"
     ])
-    import pygame
+    import pygame as pg
+
+from code.settings import WIDTH, HEIGHT, FPS, TITLE, BG_COLOR, LINE_COLOR, TXT_COLOR, GRID_MODES, LINE_DOWN_COLOR, current_mode_option, game_mode_option, FONT, SIZE_FONT, COLOR_X, COLOR_0, COLOR_PLAYER_CELL
+from code.game_logic import GameLogic
+
+
 
 class Game:
     def __init__(self): # при запуске
@@ -37,8 +38,12 @@ class Game:
         self.btn_start_rect = pg.Rect(0, 0, 300, 60)
 
         # Логика
-        self.game_logic = GameLogic()
+        self.logic = GameLogic()
         self.current_turn = "O" # кто начинает игру
+
+
+        self.player_cell = 1
+
     def apply_grid_settings(self):
         self.cell_size = GRID_MODES[self.current_mode]["cell_size"]
         self.line_count = GRID_MODES[self.current_mode]["line_count"]
@@ -77,8 +82,9 @@ class Game:
                 self.game_mode = "PvE" if self.game_mode == "PvP" else "PvP"
 
             elif self.btn_start_rect.collidepoint(mouse_pos):
-                self.game_logic.reset(self.current_mode)
+                self.logic.reset(self.current_mode)
                 self.state = "GAME"
+
 
     def handle_events_game(self, event):  # проверка событий (нажатий клавиш) в игре
         if event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE:
@@ -113,20 +119,31 @@ class Game:
 
     def draw_grid(self): # рисует игровую сетку в зависимости от режима
         current_w, current_h = self.screen.get_size() # реальные размеры окна
-        min_size_window = min(current_w, (current_h - 100)) # вычисляет меньшую сторону окна, с учетом того что нужно оставить 100 px в высоте для отрисовки интерфейса
-        self.middle_width_window = (current_w - min_size_window) // 2 # сколько нужно прибавить к координате x для центрирования в окне
-        self.current_cell_size = (min_size_window - 50) // self.cell_size
+        self.min_size_window = min(current_w, (current_h - 100)) # вычисляет меньшую сторону окна, с учетом того что нужно оставить 100 px в высоте для отрисовки интерфейса
+        self.middle_width_window = (current_w - self.min_size_window) // 2 # сколько нужно прибавить к координате x для центрирования в окне
+        self.current_cell_size = (self.min_size_window - 50) // self.cell_size
 
         for i in range(1, self.line_count + 1): # отрисовывает линии сетки, исходя из размера поля
             pos = (i * self.current_cell_size) + 25 # координата для отрисовки линий внутри игрового поля от размера поля
-            pg.draw.line(self.screen, LINE_COLOR, (self.middle_width_window + pos, 25), (self.middle_width_window + pos, min_size_window - 25), 5) # отрисовка горизонтальных линий
-            pg.draw.line(self.screen, LINE_COLOR, (self.middle_width_window + 25, pos), (self.middle_width_window + min_size_window - 25, pos), 5) # отрисовка вертикальных линиий
+            pg.draw.line(self.screen, LINE_COLOR, (self.middle_width_window + pos, 25), (self.middle_width_window + pos, self.min_size_window - 25), 5) # отрисовка горизонтальных линий
+            pg.draw.line(self.screen, LINE_COLOR, (self.middle_width_window + 25, pos), (self.middle_width_window + self.min_size_window - 25, pos), 5) # отрисовка вертикальных линиий
 
-        pg.draw.line(self.screen, LINE_DOWN_COLOR, (self.middle_width_window + 10, min_size_window), (self.middle_width_window + min_size_window - 10, min_size_window), 5) # отрисовка нижней линии для разделения интерфеса и поля
+        pg.draw.line(self.screen, LINE_DOWN_COLOR, (self.middle_width_window + 10, self.min_size_window), (self.middle_width_window + self.min_size_window - 10, self.min_size_window), 5) # отрисовка нижней линии для разделения интерфеса и поля
 
     def draw_object(self):
-        for i in range(1, self.line_count + 1):
-            pos = (i * self.current_cell_size) + 25
+        for w in range(0, self.current_mode):
+            for h in range(0, self.current_mode):
+                pos_fact = w + h * self.current_mode
+                pos_board = 1 << pos_fact
+                pos_x = (w * self.current_cell_size) + 25
+                pos_y = (h * self.current_cell_size) + 25
+                add_size = self.current_cell_size * 0.1
+                if pos_board & self.logic.bitboard_x:
+                    pg.draw.line(self.screen, COLOR_X, (self.middle_width_window + pos_x + add_size, pos_y + add_size), (self.middle_width_window + pos_x + self.current_cell_size - add_size, pos_y + self.current_cell_size - add_size), 3)
+                    pg.draw.line(self.screen, COLOR_X, (self.middle_width_window + pos_x + self.current_cell_size - add_size, pos_y + add_size), (self.middle_width_window + pos_x + add_size, pos_y + self.current_cell_size - add_size), 3)
+                if pos_board & self.logic.bitboard_0:
+                    pg.draw.ellipse(self.screen, COLOR_0, (self.middle_width_window + pos_x + add_size*2, pos_y + add_size, self.current_cell_size - add_size*4, self.current_cell_size - add_size*2), 3)
+
 
     def draw_player_cell(self): # рисует обводку ячейки для выбора куда поставить 0 и X
         pass

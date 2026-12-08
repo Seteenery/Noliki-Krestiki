@@ -39,13 +39,13 @@ class GameLogic:
 
     def reset(self, board_size):
         self.board_size = board_size
-        self.bitboard_0 = 0
-        self.bitboard_x = 0
+        self.bitboard_0 = 0b001
+        self.bitboard_x = 0b100
 
     # Проверка занятости
     def cell_check(self, position):
         mask = 1 << position
-        return not (bool(mask & self.bitboard_x) or bool(mask & self.bitboard_0))
+        return not ((self.bitboard_x | self.bitboard_0) & mask)
 
     # Установить бит
     def set_bitboard(self, name, position):
