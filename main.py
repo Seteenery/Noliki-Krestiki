@@ -79,8 +79,8 @@ class Game:
                 self.current_mode = modes[next_index]
                 self.apply_grid_settings()
 
-            elif self.btn_mode_rect.collidepoint(mouse_pos):
-                self.game_mode = "PvE" if self.game_mode == "PvP" else "PvP"
+#            elif self.btn_mode_rect.collidepoint(mouse_pos):
+#                self.game_mode = "PvE" if self.game_mode == "PvP" else "PvP"
 
             elif self.btn_start_rect.collidepoint(mouse_pos):
                 self.logic.reset(self.current_mode)
@@ -149,7 +149,7 @@ class Game:
 
         self.btn_grid_rect.center = (center_x, current_h // 2 - 80)
         self.btn_mode_rect.center = (center_x, current_h // 2)
-        self.btn_start_rect.center = (center_x, current_h // 2 + 100)
+        self.btn_start_rect.center = (center_x, current_h // 2)# + 100)
 
         title_surf = self.font.render("НАСТРОЙКИ ИГРЫ", True, TXT_COLOR)
         self.screen.blit(title_surf, title_surf.get_rect(center=(center_x, current_h // 2 - 170)))
@@ -161,7 +161,7 @@ class Game:
             self.screen.blit(txt_surf, txt_surf.get_rect(center=rect.center))
 
         draw_button(self.btn_grid_rect, f"Поле: {self.current_mode}x{self.current_mode}", BG_COLOR, TXT_COLOR)
-        draw_button(self.btn_mode_rect, f"Режим: {self.game_mode}", BG_COLOR, TXT_COLOR)
+        #draw_button(self.btn_mode_rect, f"Режим: {self.game_mode}", BG_COLOR, TXT_COLOR)
         draw_button(self.btn_start_rect, "ИГРАТЬ", LINE_DOWN_COLOR, TXT_COLOR)
 
     def draw_grid(self): # рисует игровую сетку в зависимости от режима

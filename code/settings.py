@@ -18,7 +18,7 @@ TITLE = "Нолики-Крестики" # название окна
 
 # Интерфейс
 FONT = None
-SIZE_FONT = 20
+SIZE_FONT = 30
 
 # Настройки игровой сетки
 current_mode_option = 3
