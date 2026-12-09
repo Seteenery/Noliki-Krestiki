@@ -43,6 +43,8 @@ class Game:
 
         self.player_cell = 1
 
+        self.winner = "n"
+
     def apply_grid_settings(self):
         self.cell_size = GRID_MODES[self.current_mode]["cell_size"]
         self.line_count = GRID_MODES[self.current_mode]["line_count"]
@@ -82,19 +84,36 @@ class Game:
 
             elif self.btn_start_rect.collidepoint(mouse_pos):
                 self.logic.reset(self.current_mode)
+                self.winner = "n"
+                self.player_cell = 1
                 self.state = "GAME"
 
 
     def handle_events_game(self, event):  # проверка событий (нажатий клавиш) в игре
+        if event.type != pg.KEYDOWN:
+            return
         if event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE:
             self.state = "MENU"
-        elif self.logic.current_turn == "0":
+            return
+
+        if event.key == pg.K_r:
+            self.logic.reset(self.current_mode)
+            self.winner = "n"
+            self.player_cell = 1
+            return
+
+        if self.winner != "n":
+            return
+
+        n = self.current_mode
+        pos = self.player_cell.bit_length() - 1
+        row, col = divmod(pos, n)
+
+        if self.logic.current_turn == "0":
+            if event.key == pg.K_SPACE:
+                self.winner = self.logic.set_bitboard(pos)
+                return
             if event.type == pg.KEYDOWN:
-                n = self.current_mode
-                pos = self.player_cell.bit_length() - 1
-
-                row, col = divmod(pos, n)
-
                 if event.key == pg.K_w:
                     row = (row - 1) % n
                 elif event.key == pg.K_a:
@@ -104,21 +123,11 @@ class Game:
                 elif event.key == pg.K_d:
                     col = (col + 1) % n
 
-                self.player_cell = 1 << (row * n + col)
-
-                if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                    self.logic.set_bitboard(self.player_cell.bit_length() - 1)
-
-
-
-
         elif self.logic.current_turn == "x":
+            if event.key in (pg.K_RSHIFT, pg.K_KP0):
+                self.winner = self.logic.set_bitboard(pos)
+                return
             if event.type == pg.KEYDOWN:
-                n = self.current_mode
-                pos = self.player_cell.bit_length() - 1
-
-                row, col = divmod(pos, n)
-
                 if event.key in (pg.K_i, pg.K_KP8, pg.K_UP):
                     row = (row - 1) % n
                 elif event.key in (pg.K_j, pg.K_KP4, pg.K_LEFT):
@@ -128,17 +137,8 @@ class Game:
                 elif event.key in (pg.K_l, pg.K_KP6, pg.K_RIGHT):
                     col = (col + 1) % n
 
-                self.player_cell = 1 << (row * n + col)
+        self.player_cell = 1 << (row * n + col)
 
-                if event.type == pg.KEYDOWN and event.key in (pg.K_RSHIFT, pg.K_KP0):
-                    self.logic.set_bitboard(self.player_cell.bit_length() - 1)
-
-
-
-
-
-    def update(self): # логика игры (победы, ходы)
-        pass
 
     def make_bot_move(self): # свзязь между файлом ИИ и кодом
         pass
@@ -204,6 +204,18 @@ class Game:
                 if (pos_board & self.player_cell) and (self.logic.current_turn == "x"):
                     pg.draw.rect(self.screen, COLOR_PLAYER_CELL_X, (self.middle_width_window + pos_x, pos_y, self.current_cell_size + 5, self.current_cell_size + 5), 6)
 
+    def txt(self):
+        if self.winner == "draw":
+            msg = "Ничья( (R - заново)"
+        elif self.winner != "n":
+            msg = f"Победил: {self.winner.upper()} (R - заново)"
+        else:
+            msg = f"Ходит: {self.logic.current_turn.upper()}"
+
+        text_surf = self.font.render(msg, True, TXT_COLOR)
+        text_rect = text_surf.get_rect(center=(self.screen.get_width() // 2, self.min_size_window + 50))
+        self.screen.blit(text_surf, text_rect)
+
     def draw(self): # визуализация игры (окно)
         self.screen.fill(BG_COLOR) # очищает все что было в окне, и заливает всё цветом "BG_COLOR" (происходит в скрытом холсте (двойная буферизация)
         if self.state == "MENU":
@@ -212,6 +224,7 @@ class Game:
             self.draw_grid() # отрисовывает сетку
             self.draw_object() # отрисовывает x и 0
             self.draw_player_cell() # отрисовка обводки ячейки
+            self.txt()
         pg.display.flip() # выводит изображение из скрытого холста в видимый
 
 

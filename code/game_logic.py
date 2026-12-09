@@ -60,8 +60,10 @@ class GameLogic:
 
     def reset(self, board_size):
         self.board_size = board_size
+        self.current_turn = "0"
         self.bitboard_0 = 0
         self.bitboard_x = 0
+        self.igra = f"{board_size}1"
 
     # Проверка занятости
     def cell_check(self, position):
@@ -80,7 +82,7 @@ class GameLogic:
                 self.bitboard_x |= mask
                 self.current_turn = "0"
 
-            winner = self.win_check(self.igra)
+            winner = self.win_check()
             if winner != "n":
                 return winner # победитель
 
